@@ -11,4 +11,5 @@ def test_health_and_modular_dashboard_route_are_registered(monkeypatch) -> None:
 
     with TestClient(app) as client:
         assert client.get("/health").json() == {"status": "ok"}
+        assert "Статистика бота" in client.get("/").text
         assert "/api/v1/dashboard" in app.openapi()["paths"]
