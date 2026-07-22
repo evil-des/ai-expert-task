@@ -7,7 +7,8 @@ from app.core.db.base import Base
 from app.funnel.config import FollowUpConfig
 from app.funnel.models import ScheduledMessage
 from app.funnel.repositories.funnel import FunnelRepository
-from app.funnel.services.funnel import DeliveryService, RegistrationService
+from app.funnel.services.delivery import DeliveryService
+from app.funnel.services.registration import RegistrationService
 
 
 @pytest.fixture

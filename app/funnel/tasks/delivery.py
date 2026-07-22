@@ -6,7 +6,7 @@ from app.core.configs.settings import get_settings
 from app.core.db.session import create_session_factory
 from app.core.tasks.broker import broker
 from app.funnel.repositories.funnel import FunnelRepository
-from app.funnel.services.funnel import DeliveryService
+from app.funnel.services.delivery import DeliveryService
 
 
 @broker.task

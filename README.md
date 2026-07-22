@@ -12,17 +12,19 @@ app/
   funnel/               # bounded context воронки
     models.py           # модели пользователей и отложенных сообщений
     repositories/       # только SQLAlchemy-запросы
-    services/           # use cases регистрации, доставки и дашборда
+    services/           # use cases регистрации и доставки
     dependencies/       # DI для FastAPI
-    routes/v1/          # HTTP-адаптер
     telegram/           # aiogram-адаптер
-    routers.py          # композиция роутов модуля
-  presentation/         # статические ресурсы простого Mini App
+  dashboard/            # отдельный read-модуль статистики
+    repositories/       # запросы к данным воронки для отчётов
+    services/           # use case формирования снимка статистики
+    routes/v1/          # HTTP-адаптер дашборда
+    presentation/       # статические ресурсы Mini App
   main.py               # composition root FastAPI
   bot.py                # composition root aiogram/worker
 ```
 
-`funnel` владеет своими моделями и доступом к данным; `core` не содержит бизнес-логики. При появлении новых bounded contexts они добавляются рядом с `funnel` в той же структуре, без общих root-level services или repositories.
+`funnel` владеет моделями и командами регистрации; `dashboard` — отдельный read-модуль, который читает данные воронки для статистики. `core` не содержит бизнес-логики. При появлении новых bounded contexts они добавляются рядом с этими модулями, без общих root-level services или repositories.
 
 Отложенные сообщения выполняются через Taskiq: `scheduler` сохраняет задержки в Redis и передаёт готовые задачи сервису `worker`. Статус доставки остаётся в PostgreSQL; повторная доставка и восстановление зависших задач обрабатываются тем же worker-ом.
 
@@ -56,4 +58,4 @@ make test   # запустить тесты в контейнере
 make lint   # запустить Ruff
 ```
 
-`GET /health` доступен внутри compose для healthcheck. `GET /api/v1/funnel/dashboard` проверяет Telegram `initData` и допускает только ID из `ADMIN_IDS`; телефоны в интерфейсе маскируются.
+`GET /health` доступен внутри compose для healthcheck. `GET /api/v1/dashboard` проверяет Telegram `initData` и допускает только ID из `ADMIN_IDS`; телефоны в интерфейсе маскируются.

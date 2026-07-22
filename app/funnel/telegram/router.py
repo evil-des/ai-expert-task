@@ -12,7 +12,7 @@ from aiogram.types import (
 
 from app.core.configs.settings import Settings
 from app.funnel.config import FunnelConfig
-from app.funnel.services.funnel import RegistrationService
+from app.funnel.services.registration import RegistrationService
 from app.funnel.tasks.scheduler import TaskiqDeliveryScheduler
 
 router = Router(name="funnel")

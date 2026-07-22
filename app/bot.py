@@ -8,7 +8,7 @@ from app.core.db.session import create_session_factory
 from app.core.tasks.broker import broker, schedule_source
 from app.funnel.config import get_funnel_config
 from app.funnel.repositories.funnel import FunnelRepository
-from app.funnel.services.funnel import RegistrationService
+from app.funnel.services.registration import RegistrationService
 from app.funnel.tasks.scheduler import TaskiqDeliveryScheduler
 from app.funnel.telegram.router import router as funnel_router
 

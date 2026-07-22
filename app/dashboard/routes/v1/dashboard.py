@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.security.telegram import require_admin
-from app.funnel.dependencies.services import DashboardServiceDep
+from app.dashboard.dependencies import DashboardServiceDep
 
 router = APIRouter()
 

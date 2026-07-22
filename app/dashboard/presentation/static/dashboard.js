@@ -12,7 +12,7 @@ function cards(target, values, captions) {
 }
 
 async function loadDashboard() {
-  const response = await fetch("/api/v1/funnel/dashboard", {
+  const response = await fetch("/api/v1/dashboard", {
     headers: { "X-Telegram-Init-Data": telegram?.initData || "" },
   });
   if (!response.ok) throw new Error(response.status === 403 ? "Нет доступа к дашборду." : "Не удалось проверить сессию Telegram.");

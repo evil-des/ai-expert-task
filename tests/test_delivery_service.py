@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from app.core.db.base import Base
 from app.funnel.models import FunnelUser, ScheduledMessage
 from app.funnel.repositories.funnel import FunnelRepository
-from app.funnel.services.funnel import DeliveryService
+from app.funnel.services.delivery import DeliveryService
 
 
 @pytest.fixture
