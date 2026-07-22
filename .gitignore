@@ -1,0 +1,9 @@
+.env
+.runtime.env
+.env.tmp.*
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+postgres-data/

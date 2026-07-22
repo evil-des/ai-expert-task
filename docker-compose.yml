@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: funnel
+      POSTGRES_USER: funnel
+      POSTGRES_PASSWORD: funnel
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U funnel -d funnel"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5444:5432"
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    image: telegram-funnel:local
+    build: .
+    environment: &app-environment
+      BOT_TOKEN: ${BOT_TOKEN}
+      ADMIN_IDS: ${ADMIN_IDS:-}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://funnel:funnel@db:5432/funnel}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      FUNNEL_CONFIG_PATH: ${FUNNEL_CONFIG_PATH:-app/funnel/configs/funnel.yaml}
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  tunnel:
+    image: cloudflare/cloudflared:2024.12.2
+    command: tunnel --no-autoupdate --url http://web:8000
+    depends_on:
+      web:
+        condition: service_healthy
+
+  bot:
+    image: telegram-funnel:local
+    environment:
+      <<: *app-environment
+      WEBAPP_URL: ${WEBAPP_URL:-}
+    command: python -m app.bot
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  worker:
+    image: telegram-funnel:local
+    environment: *app-environment
+    command: taskiq worker app.core.tasks.broker:broker app.funnel.tasks.delivery
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  scheduler:
+    image: telegram-funnel:local
+    environment: *app-environment
+    command: taskiq scheduler app.core.tasks.broker:scheduler app.funnel.tasks.delivery --update-interval 1
+    volumes:
+      - .:/app
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
