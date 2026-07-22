@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика бота</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="/static/dashboard.css">
+  </head>
+  <body>
+    <main>
+      <h1>Статистика бота</h1>
+      <p id="error" role="alert"></p>
+      <section class="cards" id="cards"></section>
+      <section>
+        <h2>Доставка сообщений</h2>
+        <div class="cards" id="deliveries"></div>
+      </section>
+      <section>
+        <h2>Последние регистрации</h2>
+        <table>
+          <thead><tr><th>Пользователь</th><th>Телефон</th><th>Дата</th></tr></thead>
+          <tbody id="registrations"></tbody>
+        </table>
+      </section>
+    </main>
+    <script src="/static/dashboard.js"></script>
+  </body>
+</html>
